@@ -5,7 +5,7 @@
 
 <p align="center"><img src="docs/images/main-dark-es.png" width="420" alt="La ventana de Haul, oscura"></p>
 
-Gabriel Castiglia · 5 de diciembre de 2026 · versión 1.8.2 · GPL-2.0-only · hecho y probado con yt-dlp 2026.11.23
+Gabriel Castiglia · 5 de diciembre de 2026 · versión 1.8.3 · GPL-2.0-only · hecho y probado con yt-dlp 2026.11.23
 
 [English](README.md) · Español · [日本語](README.ja.md)
 
@@ -50,7 +50,7 @@ aviso sobre `Haul-<versión>.pkg`, haz clic en Abrir igualmente y confirma. La a
 avisos. El archivo `SHA256SUMS.txt` de cada versión permite comprobar antes la descarga:
 
 ```
-shasum -a 256 Haul-1.8.2.pkg
+shasum -a 256 Haul-1.8.3.pkg
 ```
 
 Para desinstalar, cierra Haul y arrastra `/Applications/Haul.app` a la Papelera. Python, deno y ffmpeg
@@ -220,7 +220,7 @@ el resto; el dibujo es `assets/icon.svg`, y `icono/` lo tiene en cada color. Des
 
 Una vez por día Haul le pregunta a GitHub por su última versión, y lo mismo hace «Buscar actualizaciones» en
 Acerca de Haul. Si es más nueva, una sola pregunta: Actualizar ahora, Ver novedades o Más tarde. Actualizar ahora
-descarga el paquete, lo compara con el `SHA256SUMS.txt` de la versión (si no coincide se borra sin abrirlo) y
+descarga el paquete, lo compara con el `SHA256SUMS.txt` de la versión y con la firma del autor (el `.pkg.sig` del paquete, o `release.sig` en una versión anterior) (si no coincide se borra sin abrirlo) y
 comprueba que la app que trae tenga el mismo identificador, la versión anunciada y la misma firma; pregunta qué
 hacer con una descarga en curso (actualizar ahora o cuando termine la cola), guarda la cola, se cierra, pone la
 app nueva en lugar de la vieja y la abre. Una copia que no es `/Applications/Haul.app` recibe la página de

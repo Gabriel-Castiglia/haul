@@ -24,7 +24,7 @@ if [[ ! -L build ]]; then
 fi
 source scripts/firma.sh
 
-VERSION="1.8.2"
+VERSION="1.8.3"
 COMPILACION="9"
 APP="build/Haul.app"
 

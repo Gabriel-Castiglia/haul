@@ -2,6 +2,14 @@
 
 All notable changes to Haul. Versions follow [semantic versioning](https://semver.org): major.minor.patch.
 
+## 1.8.3 - 2026-12-05
+
+- **Updates check the author's signature**, as the Windows versions do since 30-nov-2026: the package's own
+  `Haul-<version>.pkg.sig` over its bytes, or, in a release made before it existed, `release.sig` over its
+  `SHA256SUMS.txt`; a release with neither is not installed. Before, the package was checked only against its
+  checksum list and the app inside it against this app's code signature, and when this user cannot replace the app
+  the package went to Installer with the checksum alone.
+
 ## 1.8.2 - 2026-12-05
 
 What Haul 1.8.1 for Windows brought, on the Mac.

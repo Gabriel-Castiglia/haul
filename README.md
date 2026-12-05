@@ -5,7 +5,7 @@
 
 <p align="center"><img src="docs/images/main-dark-en.png" width="420" alt="The Haul window, dark"></p>
 
-Gabriel Castiglia · December 5, 2026 · version 1.8.2 · GPL-2.0-only · built and tested with yt-dlp 2026.11.23
+Gabriel Castiglia · December 5, 2026 · version 1.8.3 · GPL-2.0-only · built and tested with yt-dlp 2026.11.23
 
 English · [Español](README.es.md) · [日本語](README.ja.md)
 
@@ -50,7 +50,7 @@ The package is not signed with an Apple Developer ID, so the first time macOS re
 `SHA256SUMS.txt` file of each release lets you check the download first:
 
 ```
-shasum -a 256 Haul-1.8.2.pkg
+shasum -a 256 Haul-1.8.3.pkg
 ```
 
 To uninstall, quit Haul and drag `/Applications/Haul.app` to the Trash. Python, deno and ffmpeg stay,
@@ -215,7 +215,7 @@ showing the old icon, quit Haul and empty the Dock's icon cache:
 
 Once a day Haul asks GitHub for its latest release, and so does "Check for updates" in About Haul. If it is
 newer, one question: Update now, What's new or Later. Update now downloads the package, checks it against the
-release's `SHA256SUMS.txt` (a file that does not match is deleted and never opened) and the app inside it for the
+release's `SHA256SUMS.txt` and the author's signature (the package's own `.pkg.sig`, or `release.sig` in an older release) (a file that does not match is deleted and never opened) and the app inside it for the
 same identifier, version and signature, asks what to do with a running download (update now or when the queue
 ends), saves the queue, quits, puts the new app in place of the old one and opens it. A copy that is not
 `/Applications/Haul.app` is offered the download page; one installed by another user opens the checked package
