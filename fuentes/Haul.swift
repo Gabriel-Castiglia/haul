@@ -405,6 +405,9 @@ final class Elemento: ObservableObject, Identifiable {
     // already existed when it started, so a cancelled download removes only what it created.
     var baseArchivo: URL?
     var previos = Set<String>()
+    // When this download's yt-dlp started. The line that names the file can be read after yt-dlp has already created
+    // its partial file; a file changed since this moment is this download's, not one that was there before.
+    var inicio: Date?
 
     // Notifies the queue of every stage change so the summary and controls stay current.
     @Published var etapa: Etapa = .enCola { didSet { cola?.objectWillChange.send() } }
@@ -499,7 +502,16 @@ final class Elemento: ObservableObject, Identifiable {
         let p = nombre.hasPrefix("/") ? URL(fileURLWithPath: nombre) : destino.appendingPathComponent(nombre)
         if p.deletingPathExtension().path == baseArchivo?.path { return }   // a retry of the same file
         baseArchivo = p.deletingPathExtension()
-        previos = Set(archivos().map(\.path))
+        previos = Set(archivos().filter(anteriorAlInicio).map(\.path))
+    }
+
+    // Whether a file was there before this download started (always, when the start is not known).
+    private func anteriorAlInicio(_ f: URL) -> Bool {
+        guard let inicio else { return true }
+        guard let cambio = (try? f.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate else {
+            return true   // unreadable: kept, never deleted by mistake
+        }
+        return cambio < inicio
     }
 
     // Every file named "<base>.<anything>": the final file, the separate picture and sound
@@ -1092,6 +1104,7 @@ final class Cola: ObservableObject {
 
         e.etapa = .preparando
         actual = e
+        e.inicio = Date()
         do {
             try p.run()
             proceso = p

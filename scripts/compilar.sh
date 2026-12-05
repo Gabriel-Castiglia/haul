@@ -24,7 +24,7 @@ if [[ ! -L build ]]; then
 fi
 source scripts/firma.sh
 
-VERSION="1.8.1"
+VERSION="1.8.2"
 COMPILACION="9"
 APP="build/Haul.app"
 
@@ -54,6 +54,11 @@ fi
 cp vendor/yt-dlp/yt-dlp "$APP/Contents/Resources/yt-dlp"
 mkdir -p "$APP/Contents/Resources/licenses"
 cp vendor/yt-dlp/licenses/* "$APP/Contents/Resources/licenses/"
+# The yt-dlp project's public key checks the signature of every yt-dlp update (fuentes/FirmaYtDlp.swift); the signed
+# checksum list of the bundled version goes along so the self-test can check that key against a real signature.
+cp vendor/yt-dlp/public.key "$APP/Contents/Resources/yt-dlp-public.key"
+cp vendor/yt-dlp/SHA2-256SUMS "$APP/Contents/Resources/yt-dlp-SHA2-256SUMS"
+cp vendor/yt-dlp/SHA2-256SUMS.sig "$APP/Contents/Resources/yt-dlp-SHA2-256SUMS.sig"
 cp LICENSE "$APP/Contents/Resources/licenses/Haul-LICENSE"
 
 # 3b. Haul's yt-dlp extractor plugin, without Python bytecode

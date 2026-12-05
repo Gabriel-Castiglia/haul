@@ -5,7 +5,7 @@
 
 <p align="center"><img src="docs/images/main-dark-en.png" width="420" alt="The Haul window, dark"></p>
 
-Gabriel Castiglia · November 27, 2026 · version 1.8.1 · GPL-2.0-only · built and tested with yt-dlp 2026.11.23
+Gabriel Castiglia · December 5, 2026 · version 1.8.2 · GPL-2.0-only · built and tested with yt-dlp 2026.11.23
 
 English · [Español](README.es.md) · [日本語](README.ja.md)
 
@@ -50,7 +50,7 @@ The package is not signed with an Apple Developer ID, so the first time macOS re
 `SHA256SUMS.txt` file of each release lets you check the download first:
 
 ```
-shasum -a 256 Haul-1.8.1.pkg
+shasum -a 256 Haul-1.8.2.pkg
 ```
 
 To uninstall, quit Haul and drag `/Applications/Haul.app` to the Trash. Python, deno and ffmpeg stay,
@@ -233,8 +233,9 @@ yt-dlp, so nothing goes on downloading without Haul. The queue is kept in
 ## yt-dlp updates
 
 Once a day (About Haul turns it off) and with "Update yt-dlp", Haul fetches yt-dlp's latest official release into
-`~/Library/Application Support/Haul/yt-dlp/<version>`, checks it against its `SHA2-256SUMS` and its own version
-number, and uses it for the next downloads; a running download keeps the copy it started with. The copy inside
+`~/Library/Application Support/Haul/yt-dlp/<version>`, checks it against its `SHA2-256SUMS`, which must carry the
+yt-dlp project's signature (`SHA2-256SUMS.sig`, checked with the project's public key that ships inside Haul), and
+against its own version number, and uses it for the next downloads; a running download keeps the copy it started with. The copy inside
 the app stays as it was and is used again whenever no newer checked copy exists; older copies are removed when
 Haul starts.
 

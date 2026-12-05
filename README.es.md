@@ -5,7 +5,7 @@
 
 <p align="center"><img src="docs/images/main-dark-es.png" width="420" alt="La ventana de Haul, oscura"></p>
 
-Gabriel Castiglia · 27 de noviembre de 2026 · versión 1.8.1 · GPL-2.0-only · hecho y probado con yt-dlp 2026.11.23
+Gabriel Castiglia · 5 de diciembre de 2026 · versión 1.8.2 · GPL-2.0-only · hecho y probado con yt-dlp 2026.11.23
 
 [English](README.md) · Español · [日本語](README.ja.md)
 
@@ -50,7 +50,7 @@ aviso sobre `Haul-<versión>.pkg`, haz clic en Abrir igualmente y confirma. La a
 avisos. El archivo `SHA256SUMS.txt` de cada versión permite comprobar antes la descarga:
 
 ```
-shasum -a 256 Haul-1.8.1.pkg
+shasum -a 256 Haul-1.8.2.pkg
 ```
 
 Para desinstalar, cierra Haul y arrastra `/Applications/Haul.app` a la Papelera. Python, deno y ffmpeg
@@ -238,8 +238,9 @@ como `queue.damaged.json` y Haul empieza con la cola vacía.
 ## Actualizaciones de yt-dlp
 
 Una vez por día (Acerca de Haul lo apaga) y con «Actualizar yt-dlp», Haul trae la última versión oficial de
-yt-dlp a `~/Library/Application Support/Haul/yt-dlp/<versión>`, la compara con su `SHA2-256SUMS` y con su propio
-número de versión, y la usa en las descargas siguientes; una descarga en curso sigue con la copia con que
+yt-dlp a `~/Library/Application Support/Haul/yt-dlp/<versión>`, la compara con su `SHA2-256SUMS`, que tiene que
+traer la firma del proyecto yt-dlp (`SHA2-256SUMS.sig`, que se comprueba con la clave pública del proyecto incluida
+en Haul), y con su propio número de versión, y la usa en las descargas siguientes; una descarga en curso sigue con la copia con que
 empezó. La copia de dentro de la app queda como estaba y vuelve a usarse cuando no hay una más nueva
 comprobada; las copias viejas se borran al abrir Haul.
 

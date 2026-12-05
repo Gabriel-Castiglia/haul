@@ -5,7 +5,7 @@
 
 <p align="center"><img src="docs/images/main-dark-ja.png" width="420" alt="Haul のウィンドウ (ダーク)"></p>
 
-Gabriel Castiglia · 2026年11月27日 · バージョン 1.8.1 · GPL-2.0-only · yt-dlp 2026.11.23 で作成・テスト
+Gabriel Castiglia · 2026年12月5日 · バージョン 1.8.2 · GPL-2.0-only · yt-dlp 2026.11.23 で作成・テスト
 
 [English](README.md) · [Español](README.es.md) · 日本語
 
@@ -34,7 +34,7 @@ yt-dlp はアプリに同梱されています。Python、deno、ffmpeg はイ�
 パッケージは Apple Developer ID で署名されていないため、初回は macOS が開くのを拒否します (「Apple は検証できませんでした…」)。システム設定 → プライバシーとセキュリティ を開き、`Haul-<バージョン>.pkg` についてのメッセージまでスクロールして「このまま開く」をクリックし、確認します。インストールされたアプリは普通に開きます。各リリースの `SHA256SUMS.txt` で、先にダウンロードを確認できます:
 
 ```
-shasum -a 256 Haul-1.8.1.pkg
+shasum -a 256 Haul-1.8.2.pkg
 ```
 
 アンインストールするには、Haul を終了して `/Applications/Haul.app` をゴミ箱にドラッグします。Python、deno、ffmpeg はほかのプログラムが使っているかもしれないので残ります。削除するには `brew uninstall` を使います。
@@ -152,7 +152,7 @@ Haul は 1 日 1 回 GitHub に最新リリースを問い合わせます。Haul
 
 ## yt-dlp の更新
 
-1 日 1 回 (Haul について でオフにできます) と「yt-dlp を更新」で、Haul は yt-dlp の最新の公式リリースを `~/Library/Application Support/Haul/yt-dlp/<バージョン>` に取得し、`SHA2-256SUMS` と自身のバージョン番号で確認してから、次のダウンロードで使います。実行中のダウンロードは、始めたときのコピーを使い続けます。アプリ内のコピーはそのまま残り、確認済みの新しいコピーがなければ再び使われます。古いコピーは Haul の起動時に削除されます。
+1 日 1 回 (Haul について でオフにできます) と「yt-dlp を更新」で、Haul は yt-dlp の最新の公式リリースを `~/Library/Application Support/Haul/yt-dlp/<バージョン>` に取得し、yt-dlp プロジェクトの署名（`SHA2-256SUMS.sig`。Haul に同梱したプロジェクトの公開鍵で検証します）付きの `SHA2-256SUMS` と自身のバージョン番号で確認してから、次のダウンロードで使います。実行中のダウンロードは、始めたときのコピーを使い続けます。アプリ内のコピーはそのまま残り、確認済みの新しいコピーがなければ再び使われます。古いコピーは Haul の起動時に削除されます。
 
 ## メンテナンス
 

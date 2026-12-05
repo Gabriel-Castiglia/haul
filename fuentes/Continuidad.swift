@@ -101,13 +101,14 @@ enum ColaGuardada {
 
 // The copy of yt-dlp inside the app stays as it was tested. Newer copies come from yt-dlp's official releases on
 // GitHub into ~/Library/Application Support/Haul/yt-dlp/<version>/yt-dlp, one folder per version. A copy is kept
-// only after its SHA-256 matches the release's SHA2-256SUMS and it answers its own version number; only then the
-// folder gets its mark and is used. Downloads already running keep the copy they started with; the next ones use
+// only after the release's SHA2-256SUMS carries the yt-dlp project's signature (SHA2-256SUMS.sig, FirmaYtDlp), its
+// SHA-256 matches that list and it answers its own version number; only then the folder gets its mark and is used. Downloads already running keep the copy they started with; the next ones use
 // the new one. Older folders are removed when Haul starts.
 enum MotorYtDlp {
     static let repositorio = "yt-dlp/yt-dlp"
     static let ejecutable = "yt-dlp"
     static let sumas = "SHA2-256SUMS"
+    static let firmaSumas = "SHA2-256SUMS.sig"
     static let marca = "verified.txt"
 
     // Where the downloaded copies go; the self-test points it to a folder of its own.
@@ -188,29 +189,38 @@ enum MotorYtDlp {
             throw Problema(texto: tr("La versión publicada de yt-dlp tiene un nombre inesperado: \(etiqueta).",
                                      "The published yt-dlp version has an unexpected name: \(etiqueta).", "公開されている yt-dlp のバージョン名が想定外です: \(etiqueta)。"))
         }
-        var urlExe: URL?, urlSumas: URL?
+        var urlExe: URL?, urlSumas: URL?, urlFirma: URL?
         for a in raizJSON["assets"] as? [[String: Any]] ?? [] {
             guard let n = a["name"] as? String, let u = a["browser_download_url"] as? String, u.hasPrefix("https://") else { continue }
             if n == ejecutable { urlExe = URL(string: u) } else if n == sumas { urlSumas = URL(string: u) }
+            else if n == firmaSumas { urlFirma = URL(string: u) }
         }
-        guard let urlExe, let urlSumas else {
-            throw Problema(texto: tr("La versión \(etiqueta) de yt-dlp no trae \(ejecutable) y \(sumas).",
-                                     "yt-dlp \(etiqueta) does not include \(ejecutable) and \(sumas).", "yt-dlp \(etiqueta) には \(ejecutable) と \(sumas) が含まれていません。"))
+        guard let urlExe, let urlSumas, let urlFirma else {
+            throw Problema(texto: tr("La versión \(etiqueta) de yt-dlp no trae \(ejecutable), \(sumas) y \(firmaSumas).",
+                                     "yt-dlp \(etiqueta) does not include \(ejecutable), \(sumas) and \(firmaSumas).",
+                                     "yt-dlp \(etiqueta) には \(ejecutable)、\(sumas)、\(firmaSumas) が含まれていません。"))
         }
-        let ruta = try await instalar(en: raiz, etiqueta: etiqueta, urlExe: urlExe, urlSumas: urlSumas)
+        let ruta = try await instalar(en: raiz, etiqueta: etiqueta, urlExe: urlExe, urlSumas: urlSumas, urlFirma: urlFirma)
         rutaYtDlp = ruta
         versionYtDlp = etiqueta
         return (true, etiqueta)
     }
 
     // Downloads and checks one version into its own folder; returns the path of its yt-dlp.
-    static func instalar(en raiz: URL, etiqueta: String, urlExe: URL, urlSumas: URL) async throws -> String {
+    static func instalar(en raiz: URL, etiqueta: String, urlExe: URL, urlSumas: URL, urlFirma: URL) async throws -> String {
         let fm = FileManager.default
         let temporal = raiz.appendingPathComponent(etiqueta + ".download", isDirectory: true)
         try? fm.removeItem(at: temporal)
         try fm.createDirectory(at: temporal, withIntermediateDirectories: true)
         do {
-            guard let esperado = SelfUpdate.hash(for: ejecutable, in: String(decoding: try await pedir(urlSumas), as: UTF8.self)) else {
+            // The list must be the project's own before anything it names is downloaded.
+            let bytesSumas = try await pedir(urlSumas)
+            guard FirmaYtDlp.valida(bytesSumas, try await pedir(urlFirma)) else {
+                throw Problema(texto: tr("La lista de sumas de esta versión de yt-dlp no trae una firma válida del proyecto yt-dlp: no se instaló nada.",
+                                         "The checksum list of this yt-dlp release does not carry a valid signature of the yt-dlp project: nothing was installed.",
+                                         "この yt-dlp リリースのチェックサム一覧に yt-dlp プロジェクトの有効な署名がないため、何もインストールしていません。"))
+            }
+            guard let esperado = SelfUpdate.hash(for: ejecutable, in: String(decoding: bytesSumas, as: UTF8.self)) else {
                 throw Problema(texto: tr("La lista de sumas de comprobación no nombra \(ejecutable).", "The checksum list does not name \(ejecutable).", "チェックサムの一覧に \(ejecutable) がありません。"))
             }
             let exe = temporal.appendingPathComponent(ejecutable)
@@ -330,6 +340,20 @@ enum PruebaPropia {
         let sumas = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef  yt-dlp\n"
             + "fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210  yt-dlp.exe\n"
         comprobar("checksums: SHA2-256SUMS of yt-dlp", SelfUpdate.hash(for: "yt-dlp", in: sumas)?.hasPrefix("0123") == true)
+        // The bundled checksum list carries the yt-dlp project's signature; one changed byte, or another list, does not.
+        let sumasIncluidas = Bundle.main.url(forResource: "yt-dlp-SHA2-256SUMS", withExtension: nil).flatMap { try? Data(contentsOf: $0) }
+        let firmaIncluida = Bundle.main.url(forResource: "yt-dlp-SHA2-256SUMS", withExtension: "sig").flatMap { try? Data(contentsOf: $0) }
+        comprobar("signature: the yt-dlp project's key is inside the app", FirmaYtDlp.clave != nil)
+        if let sumasIncluidas, let firmaIncluida {
+            var cambiada = sumasIncluidas
+            cambiada[cambiada.startIndex] ^= 1
+            comprobar("signature: the bundled SHA2-256SUMS is signed by the yt-dlp project", FirmaYtDlp.valida(sumasIncluidas, firmaIncluida))
+            comprobar("signature: a changed list is refused", !FirmaYtDlp.valida(cambiada, firmaIncluida))
+            comprobar("signature: another list is refused", !FirmaYtDlp.valida(Data(sumas.utf8), firmaIncluida))
+            comprobar("signature: a damaged signature is refused", !FirmaYtDlp.valida(sumasIncluidas, firmaIncluida.prefix(40)))
+        } else {
+            comprobar("signature: the bundled SHA2-256SUMS and its signature are inside the app", false)
+        }
 
         // Choosing and cleaning the downloaded copies
         let raiz = carpeta.appendingPathComponent("yt-dlp", isDirectory: true)
@@ -346,6 +370,21 @@ enum PruebaPropia {
         comprobar("yt-dlp: no copy newer than the bundled one", MotorYtDlp.elegir(raiz, incluida: "2026.12.01") == nil)
         MotorYtDlp.limpiar(raiz, conservar: elegida?.ruta)
         comprobar("yt-dlp: the other folders are removed", (try? fm.contentsOfDirectory(atPath: raiz.path)) == ["2026.09.30"])
+
+        // The line that names the file can be read after yt-dlp has already created its partial file: that file is still
+        // this download's, while an earlier download of the same video stays.
+        let restos = carpeta.appendingPathComponent("restos", isDirectory: true)
+        try? fm.createDirectory(at: restos, withIntermediateDirectories: true)
+        let viejo = restos.appendingPathComponent("Video.webm"), parcial = restos.appendingPathComponent("Video.mp4.part")
+        fm.createFile(atPath: viejo.path, contents: Data("an earlier download".utf8))
+        try? fm.setAttributes([.modificationDate: Date().addingTimeInterval(-3600)], ofItemAtPath: viejo.path)
+        let e = Elemento(enlace: "https://www.example.com/watch?v=x", formato: .video, destino: restos)
+        e.inicio = Date().addingTimeInterval(-60)
+        fm.createFile(atPath: parcial.path, contents: Data("begun before its name was read".utf8))
+        e.procesar("INFO\tVideo\tSomeone\t60\tNA\tVideo.mp4\n")
+        e.borrarRestos()
+        comprobar("cancelled: its partial file is deleted, the earlier download kept",
+                  !fm.fileExists(atPath: parcial.path) && fm.fileExists(atPath: viejo.path))
 
         for (que, bien) in SelfUpdate.selfTest() { comprobar(que, bien) }
 

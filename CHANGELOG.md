@@ -2,6 +2,23 @@
 
 All notable changes to Haul. Versions follow [semantic versioning](https://semver.org): major.minor.patch.
 
+## 1.8.2 - 2026-12-05
+
+What Haul 1.8.1 for Windows brought, on the Mac.
+
+### Changed
+
+- **yt-dlp updates are checked by the yt-dlp project's signature:** the release's `SHA2-256SUMS` must carry a valid
+  `SHA2-256SUMS.sig`, checked with the project's public key that ships inside Haul, before anything is downloaded;
+  until now the list only proved that the download was not damaged.
+- The installer's last page says that Haul starts in the Mac's language when it is Spanish or Japanese, as it does
+  since 1.8.1.
+
+### Fixed
+
+- **Cancelling a download no longer leaves its partial file behind** when yt-dlp created that file before Haul read
+  the line that names it: a file changed after the download started is that download's, whenever its name is read.
+
 ## 1.8.1 - 2026-11-27
 
 The rest of what Haul 1.8.0 for Windows brought, where it applies on the Mac.
